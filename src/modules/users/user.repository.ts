@@ -19,6 +19,7 @@ export interface ListUsersInput {
   search?: string
   isActive?: boolean
   isVerified?: boolean
+  // telephone: string
 }
 
 export type GuardedUserUpdate =
@@ -55,7 +56,8 @@ export class UserRepository implements IUserRepository {
   }
 
   create(data: CreateUserRecord): Promise<User> {
-    return User.create({ ...data, email: data.email.trim().toLowerCase() })
+    return User.create({ ...data,  email: data.email.trim().toLowerCase() })
+    
   }
 
   async updateName(id: string, name: string): Promise<User | null> {

@@ -14,7 +14,7 @@ const trustProxy = z
   .transform((value) => {
     if (value === 'false') return false
     return Number(value)
-  })
+})
 
 const DEVELOPMENT_ACCESS_SECRET = 'development-access-secret-change-me-123456789'
 const DEVELOPMENT_REFRESH_SECRET = 'development-refresh-secret-change-me-12345678'

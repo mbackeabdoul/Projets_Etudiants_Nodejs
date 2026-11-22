@@ -1,3 +1,4 @@
+import strict from 'node:assert/strict';
 import { z } from 'zod'
 
 export const emailSchema = z
@@ -39,16 +40,16 @@ function passwordsMatch(
   }
 }
 
+
 export const registerSchema = z
   .object({
     name: z.string().trim().min(2).max(120),
     email: emailSchema,
     password: passwordSchema,
     password_confirmation: z.string(),
+   
   })
-  .superRefine(passwordsMatch)
-
-
+  .superRefine(passwordsMatch);
 export const loginSchema = z.object({
   email: emailSchema,
   password: passwordCredentialSchema,
@@ -74,6 +75,7 @@ export const changePasswordSchema = z
     current_password: passwordCredentialSchema,
     password: passwordSchema,
     password_confirmation: z.string(),
+    
   })
   .superRefine(passwordsMatch)
 

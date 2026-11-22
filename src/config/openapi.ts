@@ -29,6 +29,7 @@ export const openApiDocument = {
     { name: 'Profile' },
     { name: 'Sessions' },
     { name: 'Users administration' },
+    { name: 'Courses' },
     { name: 'Authorization demos' },
   ],
   components: {
@@ -193,6 +194,60 @@ export const openApiDocument = {
           },
         ],
       },
+
+      CreateModuleInput: {
+        type: 'object',
+        required: ['title'],
+        properties: {
+          title: { type: 'string', minLength: 2, maxLength: 200 },
+          position: { type: 'integer', minimum: 1 },
+        },
+      },
+      CreateLessonInput: {
+        type: 'object',
+        required: ['title', 'content'],
+        properties: {
+          title: { type: 'string', minLength: 2, maxLength: 200 },
+          content: { type: 'string', minLength: 1, maxLength: 50000 },
+          position: { type: 'integer', minimum: 1 },
+        },
+      },
+      Course: {
+  type: 'object',
+  properties: {
+    id: { type: 'string', format: 'uuid' },
+    title: { type: 'string', example: 'Introduction à Node.js' },
+    description: { type: ['string', 'null'] },
+    teacher_id: { type: 'string', format: 'uuid' },
+    status: { type: 'string', enum: ['draft', 'published', 'archived'] },
+    published_at: { type: ['string', 'null'], format: 'date-time' },
+    created_at: { type: 'string', format: 'date-time' },
+    updated_at: { type: 'string', format: 'date-time' },
+  },
+},
+CreateCourseInput: {
+  type: 'object',
+  required: ['title'],
+  properties: {
+    title: { type: 'string', minLength: 3, maxLength: 200, example: 'Introduction à Node.js' },
+    description: { type: ['string', 'null'], maxLength: 5000 },
+  },
+},
+UpdateCourseInput: {
+  type: 'object',
+  minProperties: 1,
+  properties: {
+    title: { type: 'string', minLength: 3, maxLength: 200 },
+    description: { type: ['string', 'null'], maxLength: 5000 },
+  },
+},
+UpdateCourseStatusInput: {
+  type: 'object',
+  required: ['status'],
+  properties: {
+    status: { type: 'string', enum: ['draft', 'published', 'archived'] },
+  },
+},
     },
   },
   paths: {
@@ -219,7 +274,7 @@ export const openApiDocument = {
         summary: 'Crée un compte apprenant et une première session',
         requestBody: body('RegisterInput'),
         responses: {
-          '201': { description: 'Compte créé' },
+          '201': { description: 'Compte cree' },
           '400': error('Données invalides'),
           '409': error('Email déjà utilisé'),
           '429': error('Trop de tentatives'),
@@ -470,6 +525,125 @@ export const openApiDocument = {
         operationId: 'demoAuthenticated',
         summary: 'Démontre authenticate',
         responses: { '200': { description: 'Autorisé' }, '401': error('Non authentifié') },
+      },
+    },
+
+    '/courses': {
+  get: {
+    ...secured,
+    tags: ['Courses'],
+    operationId: 'listCourses',
+    summary: 'Liste les cours (selon le rôle)',
+    description:
+      "Un apprenant ne voit que les cours publiés, un professeur voit ses cours, un admin voit tout.",
+    parameters: [
+      { name: 'page', in: 'query', schema: { type: 'integer', minimum: 1, default: 1 } },
+      { name: 'per_page', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 100, default: 20 } },
+      { name: 'search', in: 'query', schema: { type: 'string', maxLength: 100 } },
+      { name: 'status', in: 'query', schema: { type: 'string', enum: ['draft', 'published', 'archived'] } },
+    ],
+    responses: { '200': { description: 'Liste paginée' }, '401': error('Non authentifié') },
+  },
+  post: {
+    ...secured,
+    tags: ['Courses'],
+    operationId: 'createCourse',
+    summary: 'Crée un cours en brouillon',
+    requestBody: body('CreateCourseInput'),
+    responses: {
+      '201': { description: 'Cours créé' },
+      '400': error('Données invalides'),
+      '403': error('Professeur ou admin requis'),
+    },
+  },
+},
+    '/courses/{id}': {
+      get: {
+        ...secured,
+        tags: ['Courses'],
+        operationId: 'showCourse',
+        summary: 'Affiche un cours',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } }],
+        responses: { '200': { description: 'Cours trouvé' }, '404': error('Cours introuvable') },
+      },
+      patch: {
+        ...secured,
+        tags: ['Courses'],
+        operationId: 'updateCourse',
+        summary: 'Modifie le titre ou la description',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } }],
+        requestBody: body('UpdateCourseInput'),
+        responses: {
+          '200': { description: 'Cours modifié' },
+          '400': error('Données invalides'),
+          '403': error('Professeur ou admin requis'),
+          '404': error('Cours introuvable'),
+        },
+      },
+      delete: {
+        ...secured,
+        tags: ['Courses'],
+        operationId: 'deleteCourse',
+        summary: 'Supprime un cours en brouillon',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } }],
+        responses: {
+          '200': { description: 'Cours supprimé' },
+          '403': error('Professeur ou admin requis'),
+          '404': error('Cours introuvable'),
+          '409': error('Seul un brouillon peut être supprimé'),
+        },
+      },
+    },
+    '/courses/{id}/publish': {
+      post: {
+        ...secured,
+        tags: ['Courses'],
+        operationId: 'publishCourse',
+        summary: 'Publie un cours',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } }],
+        responses: {
+          '200': { description: 'Cours publié' },
+          '403': error('Professeur ou admin requis'),
+          '404': error('Cours introuvable'),
+          '409': error('Le cours ne peut pas être publié dans son état actuel'),
+        },
+      },
+    },
+    '/courses/{id}/modules': {
+      post: {
+        ...secured,
+        tags: ['Courses'],
+        operationId: 'addCourseModule',
+        summary: 'Ajoute un module à un cours',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } }],
+        requestBody: body('CreateModuleInput'),
+        responses: {
+          '201': { description: 'Module créé' },
+          '400': error('Données invalides'),
+          '403': error('Professeur ou admin requis'),
+          '404': error('Cours introuvable'),
+          '409': error('Position déjà utilisée'),
+        },
+      },
+    },
+    '/courses/{id}/modules/{moduleId}/lessons': {
+      post: {
+        ...secured,
+        tags: ['Courses'],
+        operationId: 'addModuleLesson',
+        summary: 'Ajoute une leçon à un module',
+        parameters: [
+          { name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } },
+          { name: 'moduleId', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } },
+        ],
+        requestBody: body('CreateLessonInput'),
+        responses: {
+          '201': { description: 'Leçon créée' },
+          '400': error('Données invalides'),
+          '403': error('Professeur ou admin requis'),
+          '404': error('Cours ou module introuvable'),
+          '409': error('Position déjà utilisée'),
+        },
       },
     },
     '/demo/verified': {

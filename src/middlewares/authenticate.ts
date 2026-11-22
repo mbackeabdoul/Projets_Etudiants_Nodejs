@@ -19,7 +19,7 @@ export function createAuthenticate(
     try {
       payload = verifyAccessToken(authorization.slice(7))
     } catch {
-      return next(new UnauthorizedError('Jeton invalide ou expiré.'))
+      return next(new UnauthorizedError('Jeton invalide ou expire.'))
     }
 
     void Promise.all([

@@ -47,6 +47,7 @@ import {
   type NewRefreshToken,
 } from './refresh-token.repository.js'
 
+
 const dummyPasswordHash = hashPassword('InvalidPassword123!')
 
 export interface SessionContext {
@@ -88,7 +89,11 @@ export class AuthService {
     await this.mail.sendEmailVerification(user, verificationToken)
     const tokens = await this.issueTokens(user, context)
     await this.recordAudit('auth.registered', 'success', user.id, user.email, context)
-
+    logger.info({ 
+       userId: user.id,
+       name: user.name 
+      }, 
+      'nouveau compte cree')
     return {
       user: user.toSafeJSON(),
       ...tokens,
@@ -120,8 +125,8 @@ export class AuthService {
           attempts >= env.LOGIN_MAX_ATTEMPTS
             ? new Date(now.getTime() + env.LOGIN_LOCK_MINUTES * 60_000)
             : null
-        await this.users.recordLoginFailure(user.id, attempts, lockedUntil)
-        await this.recordAudit('auth.login.failed', 'failure', user.id, user.email, context, {
+         await this.users.recordLoginFailure(user.id, attempts, lockedUntil)
+         await this.recordAudit('auth.login.failed', 'failure', user.id, user.email, context, {
           reason: lockedUntil ? 'too_many_attempts' : 'invalid_credentials',
         })
         if (lockedUntil) throw new TooManyRequestsError('Ce compte est temporairement verrouillé.')

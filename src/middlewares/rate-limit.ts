@@ -18,6 +18,7 @@ function networkKey(request: Request): string {
  * même adresse publique (NAT d'une école), sans stocker l'e-mail ou le jeton
  * en clair dans le store du limiteur.
  */
+
 export function identityRateLimitKey(request: Request): string {
   const email = typeof request.body?.email === 'string'
     ? request.body.email.trim().toLowerCase()

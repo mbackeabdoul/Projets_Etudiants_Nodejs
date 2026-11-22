@@ -18,6 +18,8 @@ export class User extends Model<InferAttributes<User>, InferCreationAttributes<U
   declare role: CreationOptional<UserRole>
   declare isActive: CreationOptional<boolean>
   declare emailVerifiedAt: CreationOptional<Date | null>
+  // declare telephone: CreationOptional<string | null>
+
   declare authVersion: CreationOptional<number>
   declare failedLoginAttempts: CreationOptional<number>
   declare lockedUntil: CreationOptional<Date | null>
@@ -36,6 +38,7 @@ export class User extends Model<InferAttributes<User>, InferCreationAttributes<U
         role: { type: DataTypes.ENUM(...USER_ROLES), allowNull: false, defaultValue: 'learner' },
         isActive: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true, field: 'is_active' },
         emailVerifiedAt: { type: DataTypes.DATE, allowNull: true, field: 'email_verified_at' },
+        // telephone: { type: DataTypes.STRING(20), allowNull: true },
         authVersion: {
           type: DataTypes.INTEGER.UNSIGNED,
           allowNull: false,

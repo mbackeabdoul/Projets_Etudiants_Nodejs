@@ -26,6 +26,7 @@ export const AuthController = {
       request.validated?.body as RegisterInput,
       sessionContext(request),
     )
+    response.location(`/api/user/${result.user.id}`);
     return sendSuccess(response, result, 201)
   },
 
@@ -53,7 +54,7 @@ export const AuthController = {
 
   async logoutAll(request: Request, response: Response) {
     await service.logoutAll(request.auth!.userId, sessionContext(request))
-    return sendSuccess(response, { message: 'Toutes les sessions ont ete déconnectées.' })
+    return sendSuccess(response, { message: 'Toutes les sessions ont ete deconnectées.' })
   },
 
   async me(request: Request, response: Response) {

@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { listCoursesSchema } from '../courses/course.schema.js'
 import {
   authenticate,
   authorize,
@@ -46,4 +47,14 @@ userRouter.get(
   '/:id/security-events',
   validateParams(userIdParamsSchema),
   asyncHandler(UserController.securityEvents),
+)
+
+userRouter.get(
+  '/:id/cours',
+  authenticate,
+  requireVerifiedEmail,
+  authorize('teacher', 'admin'),
+  validateParams(userIdParamsSchema),
+  validateQuery(listCoursesSchema),
+  asyncHandler(UserController.cours),
 )

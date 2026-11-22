@@ -1,0 +1,72 @@
+import type { Request, Response } from 'express'
+import { sendSuccess } from '../../shared/api-response.js'
+import type { CourseStatus } from './course.model.js'
+import { CourseService, type Actor } from './course.service.js'
+
+const service = new CourseService()
+
+function actorOf(request: Request): Actor {
+  return { userId: request.auth!.userId, role: request.auth!.role }
+}
+
+export const CourseController = {
+  async index(request: Request, response: Response) {
+    const query = request.validated?.query as {
+      page: number
+      per_page: number
+      status?: CourseStatus
+      search?: string
+    }
+    
+    const result = await service.list(actorOf(request), {
+      page: query.page,
+      perPage: query.per_page,
+      ...(query.status ? { status: query.status } : {}),
+      ...(query.search ? { search: query.search } : {}),
+    })
+    return sendSuccess(response, result.courses, 200, result.pagination)
+  },
+
+  async show(request: Request, response: Response) {
+    const { id } = request.validated?.params as { id: string }
+    return sendSuccess(response, await service.show(actorOf(request), id))
+  },
+
+  async create(request: Request, response: Response) {
+    const body = request.validated?.body as { title: string; description?: string | null }
+    return sendSuccess(response, await service.create(actorOf(request), body), 201)
+  },
+
+  async update(request: Request, response: Response) {
+    const { id } = request.validated?.params as { id: string }
+    const body = request.validated?.body as { title?: string; description?: string | null }
+    return sendSuccess(response, await service.update(actorOf(request), id, body))
+  },
+
+  async updateStatus(request: Request, response: Response) {
+    const { id } = request.validated?.params as { id: string }
+    const { status } = request.validated?.body as { status: CourseStatus }
+    return sendSuccess(response, await service.updateStatus(actorOf(request), id, status))
+  },
+  async remove(request: Request, response: Response) {
+  const { id } = request.validated?.params as { id: string }
+  return sendSuccess(response, await service.remove(actorOf(request), id))
+},
+
+async publish(request: Request, response: Response) {
+  const { id } = request.validated?.params as { id: string }
+  return sendSuccess(response, await service.publish(actorOf(request), id))
+},
+
+async addModule(request: Request, response: Response) {
+  const { id } = request.validated?.params as { id: string }
+  const body = request.validated?.body as { title: string; position?: number }
+  return sendSuccess(response, await service.addModule(actorOf(request), id, body), 201)
+},
+
+async addLesson(request: Request, response: Response) {
+  const { id, moduleId } = request.validated?.params as { id: string; moduleId: string }
+  const body = request.validated?.body as { title: string; content: string; position?: number }
+  return sendSuccess(response, await service.addLesson(actorOf(request), id, moduleId, body), 201)
+},
+}
