@@ -14,6 +14,19 @@ export interface Actor {
   role: UserRole
 }
 
+
+// function formaterCours(cours: Course) {
+//   return {
+//     id: cours.id,
+//     titre: cours.title,
+//     description: cours.description,
+//     statut: cours.status,
+//     publie: cours.status === 'published',
+//     date_publication: cours.publishedAt,
+//     cree_le: cours.createdAt,
+//   }
+// }
+
 export class CourseService {
   constructor(private readonly courses = new CourseRepository()) {}
 
@@ -53,6 +66,50 @@ async create(actor: Actor, input: { title: string; description?: string | null }
     }
   }
 
+  async listAll(input: { page: number; perPage: number }) {
+  const resultat = await this.courses.list({ page: input.page, perPage: input.perPage })
+  return {
+    data: resultat.rows.map((cours) => cours.toSafeJSON()),
+    extra: {
+      page: input.page,
+      per_page: input.perPage,
+      total: resultat.count,
+      total_pages: Math.ceil(resultat.count / input.perPage),
+    },
+  }
+}
+
+  //bi am recherches
+  //   async listAll(input: { page: number; perPage: number; search?: string }) {
+  //   const pageCours = await this.courses.list({
+  //     page: input.page,
+  //     perPage: input.perPage,
+  //     ...(input.search ? { search: input.search } : {}),
+  //   })
+  //   return {
+  //     cours: pageCours.rows.map((cours) => cours.toSafeJSON()),
+  //     pagination: {
+  //       page: input.page,
+  //       par_page: input.perPage,
+  //       total: pageCours.count,
+  //       pages_totales: Math.ceil(pageCours.count / input.perPage),
+  //     },
+  //   }
+  // }
+
+// async listAll(input: { page: number; perPage: number }) {
+//   const resultat = await this.courses.list({ page: input.page, perPage: input.perPage })
+//   return {
+//     data: resultat.rows.map((cours) => formaterCours(cours)),
+//     extra: {
+//       page: input.page,
+//       par_page: input.perPage,
+//       total: resultat.count,
+//       total_pages: Math.ceil(resultat.count / input.perPage),
+//     },
+//   }
+// }
+
   async show(actor: Actor, id: string) {
     const course = await this.courses.findById(id)
     if (!course || !this.canView(actor, course)) {
@@ -67,26 +124,26 @@ async create(actor: Actor, input: { title: string; description?: string | null }
   return updated.toSafeJSON()
 }
 
- async updateStatus(actor: Actor, id: string, status: CourseStatus) {
-  const course = await this.requireOwnedCourse(actor, id)
-  const current: CourseStatus = course.status
-  if (!ALLOWED_TRANSITIONS[current].includes(status)) {
+//  async updateStatus(actor: Actor, id: string, status: CourseStatus) {
+//   const course = await this.requireOwnedCourse(actor, id)
+//   const current: CourseStatus = course.status
+//   if (!ALLOWED_TRANSITIONS[current].includes(status)) {
 
     
-    throw new ConflictError(
-      `Impossible de passer un cours de « ${course.status} » à « ${status} ».`,
-      undefined,
-      'INVALID_STATUS_TRANSITION',
-    )
-  }
-    const firstPublication = status === 'published' && course.publishedAt === null
-  const updated = await this.courses.updateStatus(
-    course,
-    status,
-    firstPublication ? new Date() : undefined,
-  )
-  return updated.toSafeJSON()
-}
+//     throw new ConflictError(
+//       `Impossible de passer un cours de « ${course.status} » à « ${status} ».`,
+//       undefined,
+//       'INVALID_STATUS_TRANSITION',
+//     )
+//   }
+//     const firstPublication = status === 'published' && course.publishedAt === null
+//   const updated = await this.courses.updateStatus(
+//     course,
+//     status,
+//     firstPublication ? new Date() : undefined,
+//   )
+//   return updated.toSafeJSON()
+// }
 
 
 async remove(actor: Actor, id: string) {
@@ -101,6 +158,8 @@ async remove(actor: Actor, id: string) {
   await this.courses.remove(course)
   return { message: 'Cours supprimé.' }
 }
+
+
 async publish(actor: Actor, id: string) {
   const course = await this.requireOwnedCourse(actor, id)
   const current: CourseStatus = course.status
@@ -156,7 +215,7 @@ async addLesson(
     position = last ? last.position + 1 : 1
   } else if (await this.courses.findLessonAtPosition(moduleId, position)) {
     throw new ConflictError(
-      `La position ${position} est déjà utilisée dans ce module.`,
+      `La position ${position} est deja utilisée dans ce module.`,
       undefined,
       'LESSON_POSITION_TAKEN',
     )

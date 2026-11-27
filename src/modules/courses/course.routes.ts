@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { authenticate, authorize, requireVerifiedEmail } from '../../middlewares/authenticate.js'
+import { authenticate, authorize} from '../../middlewares/authenticate.js'
 import { validateBody, validateParams, validateQuery } from '../../middlewares/validate.js'
 import { asyncHandler } from '../../shared/async-handler.js'
 import { CourseController } from './course.controller.js'
@@ -12,11 +12,21 @@ import {
   createModuleSchema,
   createLessonSchema,
   moduleParamsSchema,
+  listAllCoursesSchema
 } from './course.schema.js'
 
-export const courseRouter = Router()
+export const testRouter = Router()
 
-courseRouter.use(authenticate, requireVerifiedEmail)
+// testRouter.get(
+//   '/courses',
+//   validateQuery(listAllCoursesSchema),
+//   asyncHandler(CourseController.indexAll),
+// )
+// testRouter.get('/courses', validateQuery(listAllCoursesSchema), asyncHandler(CourseController.indexAll))
+
+export const courseRouter = Router()
+courseRouter.use(authenticate)
+// courseRouter.use(authenticate, requireVerifiedEmail)
 
 courseRouter.get(
   '/', validateQuery(listCoursesSchema), 
@@ -70,3 +80,4 @@ courseRouter.post(
   validateBody(createLessonSchema),
   asyncHandler(CourseController.addLesson),
 )
+

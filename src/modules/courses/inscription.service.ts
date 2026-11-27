@@ -29,7 +29,7 @@ export class InscriptionService {
     }
     if (course.status !== 'published') {
       throw new ConflictError(
-        'Le cours doit être publié pour inscrire un apprenant.',
+        'Le cours doit etre publie dabord pour inscrire un apprenant.',
         undefined,
         'COURSE_NOT_PUBLISHED',
       )
@@ -67,6 +67,10 @@ export class InscriptionService {
     return inscriptionsApprenant.map((inscription) => inscription.toSafeJSON())
   }
 
+  topApprenants(rang: number) {
+    return this.inscriptions.classerEtudiantsParInscriptions(rang)
+  }
+
   async majProgression(
     actor: Actor,
     enrollmentId: string,
@@ -77,32 +81,42 @@ export class InscriptionService {
     if (!inscription || inscription.userId !== actor.userId) {
       throw new NotFoundError('Inscription introuvable.')
     }
+    
     const leconVisee = await this.progressions.trouverLeconDansCours(lessonId, inscription.courseId)
     if (!leconVisee) {
-      throw new NotFoundError('Lecon introuvable dans ce cours.')
+      throw new NotFoundError('Lecon introuvable dans cette cours.')
     }
+
     const progressionActuelle = await this.progressions.trouver(enrollmentId, lessonId)
     const progressionEnregistree = progressionActuelle
       ? await this.progressions.mettreAJour(progressionActuelle, status)
       : await this.progressions.creer(enrollmentId, lessonId, status)
-    return progressionEnregistree.toSafeJSON()
+       return progressionEnregistree.toSafeJSON()
   }
 
   private async creerInscription(courseId: string, userId: string) {
     const inscriptionExistante = await this.inscriptions.trouver(courseId, userId)
     if (inscriptionExistante) {
-      throw new ConflictError('Déjà inscrit à ce cours.', undefined, 'ALREADY_ENROLLED')
+      throw new ConflictError('Deja inscrit a ce cours.', undefined, 'ALREADY_ENROLLED')
     }
     // const nouvelleInscription = await this.inscriptions.creer(courseId, userId)
     // return nouvelleInscription.toSafeJSON()
     try {
   const nouvelleInscription = await this.inscriptions.creer(courseId, userId)
   return nouvelleInscription.toSafeJSON()
-} catch (erreur) {
+} catch (erreur) 
+ {
   if (erreur instanceof UniqueConstraintError) {
-    throw new ConflictError('Déjà inscrit à ce cours.', undefined, 'ALREADY_ENROLLED')
+    throw new ConflictError('Deja inscrit a ce cours.', undefined, 'ALREADY_ENROLLED')
   }
-  throw erreur
-}
+  throw erreur} }
+
+  async topEtudiants(rang: number) {
+    const classement = await this.inscriptions.classerEtudiantsParInscriptions(rang)
+    return classement.map((etudiant) => ({
+      name: etudiant.name,
+      email: etudiant.email,
+      nombre_inscriptions: Number(etudiant.nombre_inscriptions),
+    }))
   }
 }

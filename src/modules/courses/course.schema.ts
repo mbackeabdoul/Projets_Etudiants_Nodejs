@@ -14,6 +14,8 @@ export const listCoursesSchema = z.object({
   per_page:z.coerce.number().int().min(1).max(100).default(20),
   status:z.enum(COURSE_STATUSES).optional(),
   search:z.string().trim().max(100).optional(),
+
+
 })
 
 export const createCourseSchema = z.object({
@@ -46,3 +48,9 @@ export const createLessonSchema = z.object({
   content: z.string().trim().min(1, 'Le contenu est obligatoire.').max(50000),
   position: z.number().int().min(1).optional(),
 })
+
+export const listAllCoursesSchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  per_page: z.coerce.number().int().min(1).max(100).default(2),
+})
+

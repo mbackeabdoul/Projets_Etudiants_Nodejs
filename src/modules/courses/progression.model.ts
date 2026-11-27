@@ -9,6 +9,7 @@ import {
 
 export const PROGRESS_STATUSES = ['in_progress', 'completed'] as const
 export type ProgressionStatus = (typeof PROGRESS_STATUSES)[number]
+
 export class LessonProgression extends Model<
   InferAttributes<LessonProgression>,
   InferCreationAttributes<LessonProgression>

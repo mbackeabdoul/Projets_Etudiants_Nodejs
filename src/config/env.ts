@@ -37,7 +37,7 @@ const envSchema = z.object({
   DB_SSL: booleanString,
   JWT_ACCESS_SECRET: z.string().min(32).default(DEVELOPMENT_ACCESS_SECRET),
   JWT_REFRESH_SECRET: z.string().min(32).default(DEVELOPMENT_REFRESH_SECRET),
-  JWT_ACCESS_EXPIRES_IN: z.string().default('15m'),
+  JWT_ACCESS_EXPIRES_IN: z.string().default('1H'),
   JWT_REFRESH_EXPIRES_IN: z.string().default('7d'),
   EMAIL_VERIFICATION_TTL_MINUTES: z.coerce.number().int().positive().default(1440),
   PASSWORD_RESET_TTL_MINUTES: z.coerce.number().int().positive().default(30),

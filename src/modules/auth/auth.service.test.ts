@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { logger } from '../../config/logger.js'
 import { verifyPassword } from '../../shared/password.js'
 import { hashText } from '../../shared/token.js'
 import {
@@ -59,6 +60,33 @@ describe('AuthService', () => {
     expect(oneTimeTokens.tokens[0]?.tokenHash).not.toBe(mail.verifications[0]?.token)
     expect(oneTimeTokens.tokens[0]?.contextHash).toBe(hashText('awa@example.com'))
     expect(audit.events.some((event) => event.eventType === 'auth.registered')).toBe(true)
+  })
+
+  it('journalise uniquement les informations autorisées après une inscription réussie', async () => {
+    const info = vi.spyOn(logger, 'info')
+
+    try {
+      const result = await register()
+
+      expect(info).toHaveBeenCalledWith(
+        { userId: result.user.id, name: 'Awa Ndiaye' },
+        'nouveau compte cree',
+      )
+    } finally {
+      info.mockRestore()
+    }
+  })
+
+  it('ne journalise pas la création si une inscription échoue', async () => {
+    await register()
+    const info = vi.spyOn(logger, 'info')
+
+    try {
+      await expect(register()).rejects.toMatchObject({ code: 'EMAIL_ALREADY_USED' })
+      expect(info).not.toHaveBeenCalled()
+    } finally {
+      info.mockRestore()
+    }
   })
 
   it('refuse un doublon sans créer un second compte', async () => {

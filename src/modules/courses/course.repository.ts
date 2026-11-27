@@ -16,6 +16,7 @@ export interface ListCoursesInput {
   teacherId?: string
   search?: string
 }
+
 export interface CreateModuleRecord {
   courseId: string
   title: string
@@ -51,8 +52,16 @@ updateStatus(course: Course, status: CourseStatus, publishedAt?: Date): Promise<
     const where: WhereOptions = {
       ...(input.status ? { status: input.status } : {}),
       ...(input.teacherId ? { teacherId: input.teacherId } : {}),
-      ...(input.search ? { title: { [Op.like]: `%${input.search}%` } } : {}),
-    }
+
+      // ...(input.search
+      //   ? {
+      //       [Op.or]: [
+      //         { title: { [Op.like]: `%${input.search}%` } },
+      //         { description: { [Op.like]: `%${input.search}%` } },
+      //       ],
+      //     }
+      //   : {}),  
+        }
 
     return Course.findAndCountAll({
       where,

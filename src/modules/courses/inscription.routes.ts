@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { authenticate, authorize, requireVerifiedEmail } from '../../middlewares/authenticate.js'
+import { authenticate, authorize} from '../../middlewares/authenticate.js'
 import { validateBody, validateParams, validateQuery } from '../../middlewares/validate.js'
 import { asyncHandler } from '../../shared/async-handler.js'
 import { InscriptionController } from './inscription.controller.js'
@@ -9,15 +9,18 @@ import {
   listerInscritsSchema,
   majProgressionSchema,
   progressionParamsSchema,
+  topApprenantsParamsSchema,
 } from './inscription.schema.js'
 
 export const inscriptionRouter = Router()
 
-const connecte = [authenticate, requireVerifiedEmail]
+// const connecte = [authenticate]
+
+
 
 inscriptionRouter.post(
   '/courses/:courseId/enroll',
-  ...connecte,
+  authenticate,
   authorize('learner'),
   validateParams(coursParamsSchema),
   asyncHandler(InscriptionController.sInscrire),
@@ -25,7 +28,7 @@ inscriptionRouter.post(
 
 inscriptionRouter.get(
   '/courses/:courseId/enrollments',
-  ...connecte,
+  authenticate,
   authorize('teacher', 'admin'),
   validateParams(coursParamsSchema),
   validateQuery(listerInscritsSchema),
@@ -34,7 +37,7 @@ inscriptionRouter.get(
 
 inscriptionRouter.post(
   '/courses/:courseId/enrollments',
-  ...connecte,
+  authenticate,
   authorize('teacher', 'admin'),
   validateParams(coursParamsSchema),
   validateBody(inscrireApprenantSchema),
@@ -43,16 +46,24 @@ inscriptionRouter.post(
 
 inscriptionRouter.get(
   '/enrollments/me',
-  ...connecte,
+  authenticate,
   authorize('learner'),
   asyncHandler(InscriptionController.mesInscriptions),
 )
 
 inscriptionRouter.put(
   '/enrollments/:enrollmentId/lessons/:lessonId/progress',
-  ...connecte,
+  authenticate,
   authorize('learner'),
   validateParams(progressionParamsSchema),
   validateBody(majProgressionSchema),
   asyncHandler(InscriptionController.majProgression),
+);
+
+inscriptionRouter.get(
+  '/top/:rang',
+  authenticate,
+  authorize('teacher', 'admin'),
+  validateParams(topApprenantsParamsSchema),
+  asyncHandler(InscriptionController.topEtudiants),
 )

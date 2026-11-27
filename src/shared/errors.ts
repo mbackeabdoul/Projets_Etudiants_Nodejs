@@ -16,6 +16,7 @@ export class BadRequestError extends AppError {
   }
 }
 
+
 export class ValidationError extends AppError {
   constructor(details?: unknown) {
     super(400, 'VALIDATION_ERROR', 'Les données envoyées sont invalides.', details)

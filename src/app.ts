@@ -17,7 +17,7 @@ import { demoRouter } from './modules/demo/demo.routes.js'
 import { userRouter } from './modules/users/user.routes.js'
 import { asyncHandler } from './shared/async-handler.js'
 import { sendSuccess } from './shared/api-response.js'
-import { courseRouter } from './modules/courses/course.routes.js'
+import { courseRouter, testRouter} from './modules/courses/course.routes.js'
 import { inscriptionRouter } from './modules/courses/inscription.routes.js'
 initializeModels()
 
@@ -59,5 +59,31 @@ app.use('/api/demo', demoRouter)
 app.use('/api/courses', courseRouter)
 
 app.use('/api', inscriptionRouter)
+app.use('/test', testRouter)
 app.use(notFound)
 app.use(errorHandler)
+
+
+// app.get(
+//   '/api/test/courses',
+//   asyncHandler(async (request, response) => {
+//     const pageDemandee = Math.max(Number(request.query.page) || 1, 1)
+//     const coursParPage = 2
+
+//     const { rows: coursDeLaPage, count: totalCours } = await Course.findAndCountAll({
+//       limit: coursParPage,
+//       offset: (pageDemandee - 1) * coursParPage,
+//       order: [['createdAt', 'DESC']],
+//     })
+
+//     return response.status(200).json({
+//       cours: coursDeLaPage.map((cours) => cours.toSafeJSON()),
+//       pagination: {
+//         page: pageDemandee,
+//         par_page: coursParPage,
+//         total: totalCours,
+//         pages_totales: Math.ceil(totalCours / coursParPage),
+//       },
+//     })
+//   }),
+// )

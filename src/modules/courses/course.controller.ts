@@ -24,8 +24,36 @@ export const CourseController = {
       ...(query.status ? { status: query.status } : {}),
       ...(query.search ? { search: query.search } : {}),
     })
+    
     return sendSuccess(response, result.courses, 200, result.pagination)
-  },
+},
+
+//   async indexAll(request: Request, response: Response) {
+//   const { page, per_page } = request.validated?.query as { page: number; per_page: number }
+//   const resultat = await service.listAll({ page, perPage: per_page })
+//   return response.status(200).json(resultat)
+// },
+
+  // async indexAll(request: Request, response: Response) {
+  //   const { page, per_page, search } = request.validated?.query as {
+  //     page: number
+  //     per_page: number
+  //     search?: string
+  //   }
+  //   const resultat = await service.listAll({
+  //     page,
+  //     perPage: per_page,
+  //     ...(search ? { search } : {}),
+  //   })
+  //   return response.status(200).json(resultat)
+  // },
+
+async indexAll(request: Request, response: Response) {
+  const { page, per_page } = request.validated?.query as { page: number; per_page: number }
+  const resultat = await service.listAll({ page, perPage: per_page })
+        return response.status(200).json(resultat)
+    //  return sendSuccess(response, resultat.data, 200, resultat.extra);
+},
 
   async show(request: Request, response: Response) {
     const { id } = request.validated?.params as { id: string }
@@ -43,11 +71,12 @@ export const CourseController = {
     return sendSuccess(response, await service.update(actorOf(request), id, body))
   },
 
-  async updateStatus(request: Request, response: Response) {
-    const { id } = request.validated?.params as { id: string }
-    const { status } = request.validated?.body as { status: CourseStatus }
-    return sendSuccess(response, await service.updateStatus(actorOf(request), id, status))
-  },
+  // async updateStatus(request: Request, response: Response) {
+  //   const { id } = request.validated?.params as { id: string }
+  //   const { status } = request.validated?.body as { status: CourseStatus }
+  //   return sendSuccess(response, await service.updateStatus(actorOf(request), id, status))
+  // },
+  
   async remove(request: Request, response: Response) {
   const { id } = request.validated?.params as { id: string }
   return sendSuccess(response, await service.remove(actorOf(request), id))
@@ -58,15 +87,15 @@ async publish(request: Request, response: Response) {
   return sendSuccess(response, await service.publish(actorOf(request), id))
 },
 
-async addModule(request: Request, response: Response) {
+ async addModule(request: Request, response: Response) {
   const { id } = request.validated?.params as { id: string }
   const body = request.validated?.body as { title: string; position?: number }
   return sendSuccess(response, await service.addModule(actorOf(request), id, body), 201)
 },
 
-async addLesson(request: Request, response: Response) {
-  const { id, moduleId } = request.validated?.params as { id: string; moduleId: string }
-  const body = request.validated?.body as { title: string; content: string; position?: number }
-  return sendSuccess(response, await service.addLesson(actorOf(request), id, moduleId, body), 201)
+ async addLesson(request: Request, response: Response) {
+   const { id, moduleId } = request.validated?.params as { id: string; moduleId: string }
+   const body = request.validated?.body as { title: string; content: string; position?: number }
+   return sendSuccess(response, await service.addLesson(actorOf(request), id, moduleId, body), 201)
 },
 }

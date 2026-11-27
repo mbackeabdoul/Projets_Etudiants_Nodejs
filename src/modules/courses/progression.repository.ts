@@ -6,7 +6,8 @@ export class ProgressionRepository {
   trouverLeconDansCours(lessonId: string, courseId: string) {
     return Lesson.findOne({
       where: { id: lessonId },
-      include: [{ model: CourseModule, as: 'module', where: { courseId }, required: true }],
+      include: [{ model: CourseModule, as: 'module',
+         where: { courseId }, required: true }],
     })
   }
 

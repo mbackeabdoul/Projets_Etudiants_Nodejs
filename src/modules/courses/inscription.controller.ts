@@ -7,10 +7,19 @@ import type { ProgressionStatus } from './progression.model.js'
 const service = new InscriptionService()
 
 function acteurDe(request: Request): Actor {
-  return { userId: request.auth!.userId, role: request.auth!.role }
+  return {
+     userId:request.auth!.userId, 
+     role: request.auth!.role 
+    }
 }
 
 export const InscriptionController = {
+
+  async topEtudiants(request: Request, response: Response) {
+    const { rang } = request.validated?.params as { rang: number }
+    return sendSuccess(response, await service.topEtudiants(rang))
+  },
+
   async sInscrire(request: Request, response: Response) {
     const { courseId } = request.validated?.params as { courseId: string }
     return sendSuccess(response, await service.sInscrire(acteurDe(request), courseId), 201)
@@ -51,4 +60,8 @@ export const InscriptionController = {
     )
     return sendSuccess(response, progression)
   },
+
+
+
+
 }
