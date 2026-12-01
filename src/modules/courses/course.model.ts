@@ -15,6 +15,8 @@ export class Course extends Model<InferAttributes<Course>, InferCreationAttribut
   declare title: string
   declare description: CreationOptional<string | null>
   declare teacherId: string
+   declare imageUrl: CreationOptional<string | null>
+  declare imagePublicId: CreationOptional<string | null>
   declare status: CreationOptional<CourseStatus>
   declare publishedAt: CreationOptional<Date | null>
   declare createdAt: CreationOptional<Date>
@@ -27,6 +29,8 @@ export class Course extends Model<InferAttributes<Course>, InferCreationAttribut
         title: { type: DataTypes.STRING(200), allowNull: false },
         description: { type: DataTypes.TEXT, allowNull: true },
         teacherId: { type: DataTypes.UUID, allowNull: false, field: 'teacher_id' },
+         imageUrl: { type: DataTypes.STRING(500), allowNull: true, field: 'image_url' },
+        imagePublicId: { type: DataTypes.STRING(255), allowNull: true, field: 'image_public_id' },
         status: {
           type: DataTypes.ENUM(...COURSE_STATUSES),
           allowNull: false,
@@ -47,6 +51,7 @@ export class Course extends Model<InferAttributes<Course>, InferCreationAttribut
       title: this.title,
       description: this.description,
       teacher_id: this.teacherId,
+      image_url: this.imageUrl,
       status: this.status,
       published_at: this.publishedAt,
       created_at: this.createdAt,

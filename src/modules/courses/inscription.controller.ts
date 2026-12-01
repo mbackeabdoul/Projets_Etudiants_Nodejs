@@ -3,7 +3,7 @@ import { sendSuccess } from '../../shared/api-response.js'
 import type { Actor } from './course.service.js'
 import { InscriptionService } from './inscription.service.js'
 import type { ProgressionStatus } from './progression.model.js'
-
+import type { EnrollmentStatus } from './inscription.model.js'
 const service = new InscriptionService()
 
 function acteurDe(request: Request): Actor {
@@ -34,12 +34,41 @@ export const InscriptionController = {
 
   async listerInscrits(request: Request, response: Response) {
     const { courseId } = request.validated?.params as { courseId: string }
-    const filtres = request.validated?.query as { page: number; per_page: number }
+    const filtres = request.validated?.query as {
+      page: number
+      per_page: number
+      status?: EnrollmentStatus
+    }
     const pageInscrits = await service.listerInscrits(acteurDe(request), courseId, {
       page: filtres.page,
       perPage: filtres.per_page,
+      ...(filtres.status ? { status: filtres.status } : {}),
     })
     return sendSuccess(response, pageInscrits.inscrits, 200, pageInscrits.pagination)
+  },
+
+    async listerDemandes(request: Request, response: Response) {
+    const filtres = request.validated?.query as {
+      page: number
+      per_page: number
+      status: EnrollmentStatus
+    }
+    const resultat = await service.listerDemandes(acteurDe(request), {
+      page: filtres.page,
+      perPage: filtres.per_page,
+      status: filtres.status,
+    })
+    return sendSuccess(response, resultat.demandes, 200, resultat.pagination)
+  },
+
+  async approuver(request: Request, response: Response) {
+    const { enrollmentId } = request.validated?.params as { enrollmentId: string }
+    return sendSuccess(response, await service.approuver(acteurDe(request), enrollmentId))
+  },
+
+  async refuser(request: Request, response: Response) {
+    const { enrollmentId } = request.validated?.params as { enrollmentId: string }
+    return sendSuccess(response, await service.refuser(acteurDe(request), enrollmentId))
   },
 
   async mesInscriptions(request: Request, response: Response) {

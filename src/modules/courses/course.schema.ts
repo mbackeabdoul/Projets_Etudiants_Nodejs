@@ -1,6 +1,14 @@
 import { z } from 'zod'
 import { COURSE_STATUSES } from './course.model.js'
-
+// Lien d'image : uniquement http(s) (on refuse javascript:, data:, etc.)
+const imageUrlSchema = z
+  .string()
+  .trim()
+  .max(500, "Le lien de l'image est trop long.")
+  .url("Le lien de l'image est invalide.")
+  .refine((value) => /^https?:\/\//i.test(value), {
+    message: "Le lien de l'image doit commencer par http:// ou https://.",
+  })
 
 export const courseIdParamsSchema = z.object({ id: z.string().uuid() })
 
@@ -21,12 +29,14 @@ export const listCoursesSchema = z.object({
 export const createCourseSchema = z.object({
   title:z.string().trim().min(3, 'Le titre doit contenir au moins 3 caractères.').max(200),
   description:z.string().trim().max(5000).nullable().optional(),
+    image_url: imageUrlSchema.nullable().optional(),
 })
 
 export const updateCourseSchema = z
   .object({
     title: z.string().trim().min(3).max(200).optional(),
     description: z.string().trim().max(5000).nullable().optional(),
+      image_url: imageUrlSchema.nullable().optional(),
   })
   .refine((data) => Object.keys(data).length > 0, {
     message: 'Envoyez au moins un champ à modifier.',

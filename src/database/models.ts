@@ -8,6 +8,7 @@ import { User } from '../modules/users/user.model.js'
 import { sequelize } from './sequelize.js'
 import { Enrollment } from '../modules/courses/inscription.model.js'
 import { LessonProgression } from '../modules/courses/progression.model.js'
+import { Live } from '../modules/lives/live.model.js'
 let initialized = false
 
 export function initializeModels(): void {
@@ -21,7 +22,8 @@ export function initializeModels(): void {
   CourseModule.initModel(sequelize)                                      
   Lesson.initModel(sequelize)                                            
   Enrollment.initModel(sequelize)
- LessonProgression.initModel(sequelize)
+  LessonProgression.initModel(sequelize)
+  Live.initModel(sequelize)
   User.hasMany(RefreshToken, {
     foreignKey: 'userId',
     as: 'refreshTokens',
@@ -55,22 +57,24 @@ export function initializeModels(): void {
 
   CourseModule.hasMany(Lesson, { foreignKey: 'moduleId', as: 'lessons', onDelete: 'CASCADE' }) 
   Lesson.belongsTo(CourseModule, { foreignKey: 'moduleId', as: 'module' })                      
-User.hasMany(Enrollment, { foreignKey: 'userId', as: 'enrollments', onDelete: 'CASCADE' })
-Enrollment.belongsTo(User, { foreignKey: 'userId', as: 'user' })
+  User.hasMany(Enrollment, { foreignKey: 'userId', as: 'enrollments', onDelete: 'CASCADE' })
+  Enrollment.belongsTo(User, { foreignKey: 'userId', as: 'user' })
 
-Course.hasMany(Enrollment, { foreignKey: 'courseId', as: 'enrollments', onDelete: 'CASCADE' })
-Enrollment.belongsTo(Course, { foreignKey: 'courseId', as: 'course' })
+  Course.hasMany(Enrollment, { foreignKey: 'courseId', as: 'enrollments', onDelete: 'CASCADE' })
+  Enrollment.belongsTo(Course, { foreignKey: 'courseId', as: 'course' })
+  User.hasMany(Live, { foreignKey: 'teacherId', as: 'lives', onDelete: 'CASCADE' })
+  Live.belongsTo(User, { foreignKey: 'teacherId', as: 'teacher' })
 
-Enrollment.hasMany(LessonProgression, {
+ Enrollment.hasMany(LessonProgression, {
   foreignKey: 'enrollmentId',
   as: 'progressions',
   onDelete: 'CASCADE',
 })
 LessonProgression.belongsTo(Enrollment, { foreignKey: 'enrollmentId', as: 'enrollment' })
 
-Lesson.hasMany(LessonProgression, { foreignKey: 'lessonId', as: 'progressions', onDelete: 'CASCADE' })
-LessonProgression.belongsTo(Lesson, { foreignKey: 'lessonId', as: 'lesson' })
+  Lesson.hasMany(LessonProgression, { foreignKey: 'lessonId', as: 'progressions', onDelete: 'CASCADE' })
+  LessonProgression.belongsTo(Lesson, { foreignKey: 'lessonId', as: 'lesson' })
   initialized = true
 }
 
-export const Models = { User, RefreshToken, OneTimeToken, AuthAuditEvent, Course, CourseModule, Lesson, Enrollment,LessonProgression }
+export const Models = { User, RefreshToken, OneTimeToken, AuthAuditEvent, Course, CourseModule, Lesson, Enrollment,LessonProgression,Live}

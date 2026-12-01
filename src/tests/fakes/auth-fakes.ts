@@ -6,6 +6,7 @@ import type {
 } from '../../modules/auth/auth-audit.repository.js'
 import { AuthAuditEvent } from '../../modules/auth/auth-audit-event.model.js'
 import type {
+  EnrollmentDecisionMail,
   IMailService,
   MailRecipient,
 } from '../../modules/auth/mail.service.js'
@@ -407,6 +408,7 @@ export class InMemoryAuditRepository implements IAuthAuditRepository {
 export class FakeMailService implements IMailService {
   readonly verifications: Array<MailRecipient & { token: string }> = []
   readonly resets: Array<MailRecipient & { token: string }> = []
+  readonly decisions: Array<MailRecipient & EnrollmentDecisionMail> = []
 
   async sendEmailVerification(user: MailRecipient, token: string): Promise<void> {
     this.verifications.push({ name: user.name, email: user.email, token })
@@ -414,5 +416,8 @@ export class FakeMailService implements IMailService {
 
   async sendPasswordReset(user: MailRecipient, token: string): Promise<void> {
     this.resets.push({ name: user.name, email: user.email, token })
+  }
+    async sendEnrollmentDecision(user: MailRecipient, input: EnrollmentDecisionMail): Promise<void> {
+    this.decisions.push({ name: user.name, email: user.email, ...input })
   }
 }

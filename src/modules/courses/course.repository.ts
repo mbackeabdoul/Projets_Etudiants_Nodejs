@@ -2,11 +2,18 @@ import { Op, type WhereOptions } from 'sequelize'
 import { Course, type CourseStatus } from './course.model.js'
 import { CourseModule } from './module.model.js'
 import { Lesson } from './lecon.model.js'
-
 export interface CreateCourseRecord {
   title: string
   description?: string | null
+  imageUrl?: string | null
   teacherId: string
+}
+
+export interface UpdateCourseRecord {
+  title?: string
+  description?: string | null
+  imageUrl?: string | null
+  imagePublicId?: string | null
 }
 
 export interface ListCoursesInput {
@@ -29,7 +36,6 @@ export interface CreateLessonRecord {
   content: string
   position: number
 }
-
 export class CourseRepository {
   findById(id: string): Promise<Course | null> {
     return Course.findByPk(id)
@@ -39,10 +45,29 @@ export class CourseRepository {
     return Course.create(data)
   }
 
-  update(course: Course, data: { title?: string; description?: string | null }): Promise<Course> {
-  return course.update(data)
-}
+//   update(course: Course, data: { title?: string; description?: string | null }): Promise<Course> {
+//   return course.update(data)
+// }
+  update(course: Course, data: UpdateCourseRecord): Promise<Course> {
+    return course.update(data)
+  }
+  /** Modules (triés) + leçons (triées) d'un cours, en une seule requête. */
+  findContent(courseId: string): Promise<CourseModule[]> {
+    return CourseModule.findAll({
+      where: { courseId },
+      include: [{ model: Lesson, as: 'lessons' }],
+      order: [
+        ['position', 'ASC'],
+        [{ model: Lesson, as: 'lessons' }, 'position', 'ASC'],
+      ],
+    })
+  }
 
+    countLessons(courseId: string): Promise<number> {
+    return Lesson.count({
+      include: [{ model: CourseModule, as: 'module', where: { courseId }, required: true }],
+    })
+  }
 updateStatus(course: Course, status: CourseStatus, publishedAt?: Date): Promise<Course> {
   return course.update({ status, ...(publishedAt ? { publishedAt } : {}) })
 }
@@ -69,6 +94,8 @@ updateStatus(course: Course, status: CourseStatus, publishedAt?: Date): Promise<
       offset: (input.page - 1) * input.perPage,
       order: [['createdAt', 'DESC']],
     })
+
+    
 
   }
 

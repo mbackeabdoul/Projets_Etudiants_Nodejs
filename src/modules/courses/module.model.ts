@@ -1,9 +1,11 @@
+import type { Lesson } from './lecon.model.js'
 import {
   DataTypes,
   Model,
   type CreationOptional,
   type InferAttributes,
   type InferCreationAttributes,
+  type NonAttribute,
   type Sequelize,
 } from 'sequelize'
 
@@ -15,8 +17,10 @@ export class CourseModule extends Model<
   declare courseId: string
   declare title: string
   declare position: number
+  declare lessons?: NonAttribute<Lesson[]>
   declare createdAt: CreationOptional<Date>
   declare updatedAt: CreationOptional<Date>
+  
 
   static initModel(sequelize: Sequelize): typeof CourseModule {
     CourseModule.init(

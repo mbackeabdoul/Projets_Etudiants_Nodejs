@@ -1,41 +1,8 @@
-// import { z } from 'zod'
-// import { PROGRESS_STATUSES } from './progression.model.js'
-
-// export const coursParamsSchema = z.object({ courseId: z.string().uuid() })
-
-// export const listerInscritsSchema = z.object({
-//   page: z.coerce.number().int().min(1).default(1),
-//   per_page: z.coerce.number().int().min(1).max(100).default(20),
-// })
-
-// export const inscrireApprenantSchema = z.object({ user_id: z.string().uuid() })
-
-// export const progressionParamsSchema = z.object({
-//   enrollmentId: z.string().uuid(),
-//   lessonId: z.string().uuid(),
-// })
-
-// export const majProgressionSchema = z.object({ status: z.enum(PROGRESS_STATUSES) })
-
-// // export const inscrireEnMasseSchema = z.object({
-// //   user_ids: z
-// //     .array(z.string().uuid())
-// //     .min(1)
-// //     .max(100)
-// //     .refine((ids) => new Set(ids).size === ids.length, {
-// //       message: 'La liste contient des identifiants en double.',
-// //     }),
-// // })
-
 import { z } from 'zod'
+import { ENROLLMENT_STATUSES } from './inscription.model.js'
 import { PROGRESS_STATUSES } from './progression.model.js'
-
 export const coursParamsSchema = z.object({ courseId: z.string().uuid() })
 
-export const listerInscritsSchema = z.object({
-  page: z.coerce.number().int().min(1).default(1),
-  per_page: z.coerce.number().int().min(1).max(100).default(20),
-})
 
 export const inscrireApprenantSchema = z.object({ user_id: z.string().uuid() })
 
@@ -50,7 +17,20 @@ export const progressionParamsSchema = z.object({
   enrollmentId: z.string().uuid(),
   lessonId: z.string().uuid(),
 })
+export const listerInscritsSchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  per_page: z.coerce.number().int().min(1).max(100).default(20),
+  status: z.enum(ENROLLMENT_STATUSES).optional(),
+})
 
+// Écran « demandes à valider » : par défaut on voit les demandes en attente.
+export const listerDemandesSchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  per_page: z.coerce.number().int().min(1).max(100).default(20),
+  status: z.enum(ENROLLMENT_STATUSES).default('pending'),
+})
+
+export const inscriptionParamsSchema = z.object({ enrollmentId: z.string().uuid() })
 export const majProgressionSchema = z.object({ status: z.enum(PROGRESS_STATUSES) })
 
 export const desinscrireEnMasseSchema = z.object({

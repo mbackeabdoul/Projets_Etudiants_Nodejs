@@ -51,6 +51,9 @@ const envSchema = z.object({
   MAIL_USER: optionalString,
   MAIL_PASSWORD: optionalString,
   AUTH_EXPOSE_DEBUG_TOKENS: booleanString,
+  CLOUDINARY_CLOUD_NAME: optionalString,
+  CLOUDINARY_API_KEY: optionalString,
+  CLOUDINARY_API_SECRET: optionalString,
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(60_000),
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(600),
 })

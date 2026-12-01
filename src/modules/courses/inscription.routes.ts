@@ -10,6 +10,8 @@ import {
   majProgressionSchema,
   progressionParamsSchema,
   topApprenantsParamsSchema,
+  inscriptionParamsSchema,
+  listerDemandesSchema,
 } from './inscription.schema.js'
 
 export const inscriptionRouter = Router()
@@ -42,6 +44,30 @@ inscriptionRouter.post(
   validateParams(coursParamsSchema),
   validateBody(inscrireApprenantSchema),
   asyncHandler(InscriptionController.inscrireApprenant),
+)
+// Écran « demandes à valider » du professeur (toutes ses formations)
+inscriptionRouter.get(
+  '/enrollments/requests',
+  authenticate,
+  authorize('teacher', 'admin'),
+  validateQuery(listerDemandesSchema),
+  asyncHandler(InscriptionController.listerDemandes),
+)
+
+inscriptionRouter.patch(
+  '/enrollments/:enrollmentId/approve',
+  authenticate,
+  authorize('teacher', 'admin'),
+  validateParams(inscriptionParamsSchema),
+  asyncHandler(InscriptionController.approuver),
+)
+
+inscriptionRouter.patch(
+  '/enrollments/:enrollmentId/reject',
+  authenticate,
+  authorize('teacher', 'admin'),
+  validateParams(inscriptionParamsSchema),
+  asyncHandler(InscriptionController.refuser),
 )
 
 inscriptionRouter.get(
